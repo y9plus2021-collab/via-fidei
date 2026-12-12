@@ -3989,13 +3989,17 @@
     // =========================================================================
     const ADMIN_SESSION_KEY = "via_fidei_admin_unlocked_v12";
     const ADMIN_PASSCODE_B64 = "c3RjZWNpbGlhMjAyNg=="; // stcecilia2026
+    let adminUnlockedMemory = false;
 
     function isAdminUnlocked() {
+      if (adminUnlockedMemory) return true;
       try {
-        return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
-      } catch (e) {
-        return false;
-      }
+        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+          adminUnlockedMemory = true;
+          return true;
+        }
+      } catch (e) { /* Third-party iframe storage blocked — rely on adminUnlockedMemory */ }
+      return false;
     }
 
     function applyAdminVisibility() {
@@ -4031,6 +4035,7 @@
     }
 
     function unlockAdminSession() {
+      adminUnlockedMemory = true;
       try { sessionStorage.setItem(ADMIN_SESSION_KEY, "1"); } catch (e) { /* ignore */ }
       state.previewMode = true;
       saveState();
@@ -4041,6 +4046,7 @@
     }
 
     function lockAdminSession() {
+      adminUnlockedMemory = false;
       try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) { /* ignore */ }
       state.previewMode = false;
       saveState();
