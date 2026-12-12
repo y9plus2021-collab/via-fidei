@@ -637,6 +637,16 @@
     </div>
   </div>
 
+  <!-- Persistent Floating Audio Stop Bar (Visible whenever audio narration is active) -->
+  <div id="floating-audio-bar" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-3 px-4 py-2.5 rounded-full bg-stone-900 text-white shadow-2xl border border-gold-500/50 max-w-[92vw] fade-in">
+    <span class="w-2.5 h-2.5 rounded-full bg-gold-400 animate-pulse shrink-0"></span>
+    <span id="floating-audio-title" class="text-xs font-medium text-stone-100 truncate max-w-[180px] sm:max-w-[280px]">Reading lesson audio...</span>
+    <button id="floating-stop-audio-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-crimson-700 hover:bg-crimson-600 text-white transition-colors shrink-0">
+      <i data-lucide="volume-x" class="w-3.5 h-3.5"></i>
+      <span>Stop Audio</span>
+    </button>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
@@ -3859,6 +3869,7 @@
     }
 
     function goToModule(moduleId, tab = "lessons", lessonIndex = 0) {
+      stopLessonAudio();
       if (!isModuleUnlocked(moduleId)) {
         showToast(`Complete Module ${moduleId - 1} and pass its 10-question quiz (80%+) to unlock Module ${moduleId}.`, "warning");
         return;
@@ -4301,6 +4312,11 @@
         btn.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4"></i><span>Listen to Lesson (en-AU)</span>';
         if (window.lucide) lucide.createIcons({ nodes: [btn] });
       }
+      const bar = document.getElementById("floating-audio-bar");
+      if (bar) {
+        bar.classList.add("hidden");
+        bar.classList.remove("flex");
+      }
     }
 
     function toggleLessonAudio(lesson) {
@@ -4339,6 +4355,14 @@
           btn.innerHTML = '<i data-lucide="square" class="w-4 h-4"></i><span>Stop Audio</span>';
           if (window.lucide) lucide.createIcons({ nodes: [btn] });
         }
+        const bar = document.getElementById("floating-audio-bar");
+        const barTitle = document.getElementById("floating-audio-title");
+        if (barTitle) barTitle.textContent = lesson.title || "Reading lesson audio...";
+        if (bar) {
+          bar.classList.remove("hidden");
+          bar.classList.add("flex");
+          if (window.lucide) lucide.createIcons({ nodes: [bar] });
+        }
         showToast("Playing guided lesson audio (Australian English).", "success");
       } catch (e) {
         stopLessonAudio();
@@ -4358,9 +4382,9 @@
         const shortUrl = `https://youtu.be/${v.videoId}`;
 
         return `
-          <div class="rounded-2xl border border-stone-200 bg-parchment/70 overflow-hidden shadow-xs">
+          <article class="flex flex-col rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-xs hover:shadow-sm transition-shadow ${isPlaying ? "md:col-span-2 ring-2 ring-crimson-700/25" : ""}">
             ${isPlaying ? `
-              <div class="trucblog-youtube-frame">
+              <div class="trucblog-youtube-frame" style="border-radius: 0 !important; margin: 0 !important;">
                 <iframe
                   src="${embedUrl}"
                   title="${escapeHtml(v.title)}"
@@ -4370,14 +4394,14 @@
                   allowfullscreen>
                 </iframe>
               </div>
-              <div class="px-3.5 py-2 bg-stone-900 text-stone-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <span class="flex items-center gap-1.5">
-                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold-400"></i>
-                  <span>${restrictedOrigin ? "Preview/local file mode sends no HTTP Referer (which triggers YouTube Error 153). Click Unblocked Window or YouTube — inline playback works on any live HTTPS domain:" : "Having trouble playing? Switch mode or open in a clean window:"}</span>
+              <div class="px-4 py-2.5 bg-stone-900 text-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] leading-snug">
+                <span class="flex items-start sm:items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold-400 shrink-0 mt-0.5 sm:mt-0"></i>
+                  <span>${restrictedOrigin ? "Preview/local file mode sends no HTTP Referer (YouTube Error 153). Use Unblocked Window or YouTube:" : "Having trouble playing inline? Switch player mode or open cleanly:"}</span>
                 </span>
-                <div class="flex flex-wrap items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                   <button type="button" data-embed-mode="${state.videoEmbedMode === "nocookie" ? "standard" : "nocookie"}" class="px-2.5 py-1 rounded-md bg-stone-800 hover:bg-stone-700 text-white font-semibold transition-colors">
-                    Switch to ${state.videoEmbedMode === "nocookie" ? "Standard" : "Privacy"}
+                    ${state.videoEmbedMode === "nocookie" ? "Standard Mode" : "Privacy Mode"}
                   </button>
                   <button type="button" data-popup-video="${v.videoId}" data-popup-title="${escapeHtml(v.title)}" class="px-2.5 py-1 rounded-md bg-gold-500 hover:bg-gold-600 text-white font-semibold transition-colors">
                     Unblocked Window
@@ -4388,79 +4412,79 @@
                 </div>
               </div>
             ` : `
-              <button type="button" data-toggle-video="${v.videoId}" class="group relative w-full aspect-video max-h-64 bg-stone-900 overflow-hidden block text-left">
-                <img src="${thumbUrl}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-90 transition-all duration-300" />
-                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/20 to-transparent flex flex-col items-center justify-center">
-                  <span class="w-16 h-16 rounded-full bg-crimson-700/95 group-hover:bg-crimson-600 text-white flex items-center justify-center shadow-xl ring-4 ring-white/25 group-hover:scale-110 transition-transform">
-                    <i data-lucide="play" class="w-7 h-7 fill-current ml-0.5"></i>
+              <button type="button" data-toggle-video="${v.videoId}" class="group relative w-full aspect-video bg-stone-900 overflow-hidden block text-left">
+                <img src="${thumbUrl}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-95 transition-all duration-300" loading="lazy" />
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-transparent flex flex-col items-center justify-center p-4">
+                  <span class="w-14 h-14 rounded-full bg-crimson-700/95 group-hover:bg-crimson-600 text-white flex items-center justify-center shadow-xl ring-4 ring-white/25 group-hover:scale-110 transition-transform">
+                    <i data-lucide="play" class="w-6 h-6 fill-current ml-0.5"></i>
                   </span>
-                  <span class="mt-2.5 text-xs font-semibold text-white bg-stone-950/65 backdrop-blur-xs px-3 py-1 rounded-full">
-                    Click to Play Directly on Page
+                  <span class="mt-2.5 text-[11px] font-semibold tracking-wide text-white bg-stone-950/70 backdrop-blur-xs px-3 py-1 rounded-full">
+                    Play Video Inline
                   </span>
                 </div>
               </button>
             `}
-            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="space-y-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-crimson-100 text-crimson-800">
-                    <i data-lucide="play-circle" class="w-3 h-3"></i>
+
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4 bg-parchment/40">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-stone-500 truncate">${escapeHtml(v.channel)}</span>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-crimson-100 text-crimson-800 shrink-0">
+                    <i data-lucide="clock" class="w-3 h-3"></i>
                     ${escapeHtml(v.duration)}
                   </span>
-                  <span class="text-xs font-medium text-stone-500 truncate">${escapeHtml(v.channel)}</span>
                 </div>
-                <div class="font-semibold text-sm text-stone-900">${escapeHtml(v.title)}</div>
-                <p class="text-xs text-stone-600 leading-relaxed">${escapeHtml(v.note)}</p>
+                <h4 class="font-sacred font-bold text-lg sm:text-xl text-stone-900 leading-snug">${escapeHtml(v.title)}</h4>
+                <p class="text-xs sm:text-[13px] text-stone-600 leading-relaxed">${escapeHtml(v.note)}</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" data-toggle-video="${v.videoId}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+
+              <div class="pt-3 border-t border-stone-200/80 flex flex-wrap items-center gap-2">
+                <button type="button" data-toggle-video="${v.videoId}" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
                   isPlaying
                     ? "bg-stone-200 text-stone-800 hover:bg-stone-300"
-                    : "bg-crimson-700 text-white hover:bg-crimson-800"
+                    : "bg-crimson-700 text-white hover:bg-crimson-800 shadow-xs"
                 }">
                   <i data-lucide="${isPlaying ? "square" : "play"}" class="w-3.5 h-3.5"></i>
-                  <span>${isPlaying ? "Stop Player" : "Play Inline"}</span>
+                  <span>${isPlaying ? "Close Player" : "Play Inline"}</span>
                 </button>
-                <button type="button" data-popup-video="${v.videoId}" data-popup-title="${escapeHtml(v.title)}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-gold-300 bg-gold-50 text-gold-800 hover:bg-gold-100 transition-colors" title="Opens clean standalone player window without frame restrictions">
+                <button type="button" data-popup-video="${v.videoId}" data-popup-title="${escapeHtml(v.title)}" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-gold-300 bg-gold-50 text-gold-800 hover:bg-gold-100 transition-colors" title="Open video in a clean standalone window">
                   <i data-lucide="picture-in-picture-2" class="w-3.5 h-3.5"></i>
-                  <span>Unblocked Window</span>
+                  <span>Unblocked</span>
                 </button>
-                <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 transition-colors">
+                <a href="${watchUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 transition-colors">
                   <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                   <span>YouTube</span>
                 </a>
               </div>
             </div>
-          </div>
+          </article>
         `;
       }).join("");
 
       return `
-        <section class="bg-white rounded-2xl border border-stone-200 p-6 shadow-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-crimson-700">
+        <section class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-xs space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-stone-100">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-crimson-700">
                 <i data-lucide="video" class="w-3.5 h-3.5"></i>
                 <span>Recommended YouTube Videos</span>
               </div>
-              <h3 class="font-sacred font-bold text-2xl text-stone-900 mt-0.5">Watch Directly on This Page</h3>
+              <h3 class="font-sacred font-bold text-2xl sm:text-3xl text-stone-900 leading-tight">Watch Directly on This Page</h3>
+              <p class="text-xs sm:text-sm text-stone-500">Curated Catholic &amp; BibleProject visual explainers matched to this module.</p>
             </div>
-            <div class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-xl text-[11px] font-semibold">
-              <button type="button" data-embed-mode="nocookie" class="px-2.5 py-1 rounded-lg transition-colors ${
+            <div class="inline-flex items-center self-start sm:self-auto gap-1 bg-stone-100 p-1 rounded-xl border border-stone-200/70 shrink-0">
+              <button type="button" data-embed-mode="nocookie" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 state.videoEmbedMode === "nocookie" ? "bg-white text-crimson-800 shadow-xs" : "text-stone-500 hover:text-stone-800"
               }">Privacy Player</button>
-              <button type="button" data-embed-mode="standard" class="px-2.5 py-1 rounded-lg transition-colors ${
+              <button type="button" data-embed-mode="standard" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 state.videoEmbedMode === "standard" ? "bg-white text-crimson-800 shadow-xs" : "text-stone-500 hover:text-stone-800"
               }">Standard Player</button>
             </div>
           </div>
-          <div class="grid grid-cols-1 ${mod.videos.length > 1 ? "md:grid-cols-2" : ""} gap-4">
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
             ${videoCards}
           </div>
-          <p class="text-[11px] text-stone-500 flex items-start gap-1.5 bg-stone-50 border border-stone-200/80 rounded-xl px-3.5 py-2.5">
-            <i data-lucide="info" class="w-3.5 h-3.5 text-gold-600 shrink-0 mt-0.5"></i>
-            <span>Inline YouTube playback works directly when hosted on your parish website (https://). If a local preview restricts YouTube frames (Error 153), click <strong>YouTube</strong> to open the video or use the built-in <strong>Listen to Lesson (en-AU)</strong> audio player above.</span>
-          </p>
         </section>
       `;
     }
@@ -6149,6 +6173,20 @@
           saveState();
           applyThemeAndFontScale();
       applyAdminVisibility();
+      const floatStopBtn = document.getElementById("floating-stop-audio-btn");
+      if (floatStopBtn) {
+        floatStopBtn.addEventListener("click", () => {
+          stopLessonAudio();
+          showToast("Audio narration stopped.", "info");
+        });
+      }
+      window.addEventListener("pagehide", stopLessonAudio);
+      window.addEventListener("beforeunload", stopLessonAudio);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && state.isSpeaking) {
+          stopLessonAudio();
+        }
+      });
 
       // Secret 5-click gesture on Via Fidei logo to open Admin Passcode prompt
       let adminClickCount = 0;
