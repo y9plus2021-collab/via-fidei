@@ -214,7 +214,9 @@
     html.dark-theme .bg-parchment\/90 {
       background-color: #181512 !important;
     }
-    html.dark-theme #sidebar,
+    html.dark-theme #course-sidebar,
+    html.dark-theme aside,
+    html.dark-theme #sidebar-nav,
     html.dark-theme header,
     html.dark-theme .bg-white,
     html.dark-theme .bg-white\/70,
@@ -222,6 +224,22 @@
     html.dark-theme .bg-white\/95 {
       background-color: #1C1917 !important;
       color: #F3EFE8 !important;
+    }
+    html.dark-theme #course-sidebar > div,
+    html.dark-theme #course-sidebar nav {
+      background-color: #1C1917 !important;
+      border-color: #342E28 !important;
+    }
+    html.dark-theme #course-sidebar button:not(.bg-crimson-700):not(.bg-crimson-800):not(.bg-gold-500) {
+      color: #E5DFD5 !important;
+    }
+    html.dark-theme #course-sidebar button.bg-white,
+    html.dark-theme #course-sidebar .bg-white {
+      background-color: #24201C !important;
+      border-color: #3A342E !important;
+    }
+    html.dark-theme #course-sidebar button:hover:not(.bg-crimson-700):not(.bg-gold-500) {
+      background-color: #2D2823 !important;
     }
     html.dark-theme .bg-stone-50,
     html.dark-theme .bg-stone-50\/40,
@@ -6505,6 +6523,22 @@
           state.fontScale = btn.getAttribute("data-font-scale-btn");
           saveState();
           applyThemeAndFontScale();
+showToast("Reading text size updated.", "info");
+        });
+      });
+      const backupBtn = document.getElementById("backup-progress-btn");
+      const restoreBtn = document.getElementById("restore-progress-btn");
+      const restoreInput = document.getElementById("restore-progress-input");
+      if (backupBtn) backupBtn.addEventListener("click", exportProgressBackupJson);
+      if (restoreBtn && restoreInput) {
+        restoreBtn.addEventListener("click", () => restoreInput.click());
+        restoreInput.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) importProgressBackupFile(f);
+          restoreInput.value = "";
+        });
+      }
+
       applyAdminVisibility();
       const floatStopBtn = document.getElementById("floating-stop-audio-btn");
       if (floatStopBtn) {
@@ -6593,21 +6627,7 @@
           }
         });
       }
-          showToast("Reading text size updated.", "info");
-        });
-      });
-      const backupBtn = document.getElementById("backup-progress-btn");
-      const restoreBtn = document.getElementById("restore-progress-btn");
-      const restoreInput = document.getElementById("restore-progress-input");
-      if (backupBtn) backupBtn.addEventListener("click", exportProgressBackupJson);
-      if (restoreBtn && restoreInput) {
-        restoreBtn.addEventListener("click", () => restoreInput.click());
-        restoreInput.addEventListener("change", (e) => {
-          const f = e.target.files && e.target.files[0];
-          if (f) importProgressBackupFile(f);
-          restoreInput.value = "";
-        });
-      }
+          
       if (cccPdfDirectBtn) cccPdfDirectBtn.addEventListener("click", () => loadCccPdfMode("direct"));
       if (cccPdfGviewBtn) cccPdfGviewBtn.addEventListener("click", () => loadCccPdfMode("gview"));
       if (vatReloadBtn) {
