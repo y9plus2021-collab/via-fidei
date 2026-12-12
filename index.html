@@ -972,7 +972,7 @@
   </div>
 
   <!-- Hidden Admin / Catechist Access Modal -->
-  <div id="admin-auth-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-xs p-4">
+  <div id="admin-auth-modal" style="z-index: 99999; display: none;" class="no-print fixed inset-0 items-center justify-center bg-stone-900/60 p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-stone-200 fade-in space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-2.5">
@@ -4016,6 +4016,7 @@
     }
 
     function openAdminAuthModal() {
+      closeMobileDrawer();
       const modal = document.getElementById("admin-auth-modal");
       const input = document.getElementById("admin-passcode-input");
       const err = document.getElementById("admin-auth-error");
@@ -4024,7 +4025,8 @@
       if (input) input.value = "";
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-      if (input) setTimeout(() => input.focus(), 50);
+      modal.style.display = "flex";
+      if (input) setTimeout(() => input.focus(), 60);
     }
 
     function closeAdminAuthModal() {
@@ -4032,6 +4034,7 @@
       if (!modal) return;
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+      modal.style.display = "none";
     }
 
     function unlockAdminSession() {
@@ -6576,7 +6579,7 @@ showToast("Reading text size updated.", "info");
             if (isAdminUnlocked()) {
               showToast("Admin mode is already unlocked in the sidebar.", "info");
             } else {
-              openAdminAuthModal();
+              setTimeout(openAdminAuthModal, 30);
             }
           }
         }, true);
@@ -6651,6 +6654,22 @@ showToast("Reading text size updated.", "info");
       const cccSearchInput = document.getElementById("ccc-search-input");
       if (cccSearchInput) {
         cccSearchInput.addEventListener("input", (e) => {
+          const rawVal = (e.target.value || "").trim();
+          const expectedPass = atob(ADMIN_PASSCODE_B64);
+          if (rawVal === "admin:" + expectedPass || rawVal === expectedPass) {
+            e.target.value = "";
+            cccSearchQuery = "";
+            closeCccDrawer();
+            unlockAdminSession();
+            return;
+          }
+          if (rawVal.toLowerCase() === "#admin") {
+            e.target.value = "";
+            cccSearchQuery = "";
+            closeCccDrawer();
+            openAdminAuthModal();
+            return;
+          }
           cccSearchQuery = e.target.value;
           renderCccResults();
         });
