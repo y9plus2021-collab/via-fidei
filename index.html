@@ -407,7 +407,15 @@
           </button>
           <input id="restore-progress-input" type="file" accept=".json,application/json" class="hidden" />
         </div>
-        <label class="flex items-center justify-between gap-2 cursor-pointer select-none text-xs text-stone-600 px-2 py-1.5 rounded-lg hover:bg-stone-100 transition-colors">
+        <div id="admin-preview-container" class="hidden rounded-xl border border-gold-300 bg-gold-50/70 p-2 space-y-1.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-gold-800 flex items-center gap-1">
+              <i data-lucide="shield-check" class="w-3 h-3"></i>
+              <span>Admin Mode Active</span>
+            </span>
+            <button id="admin-lock-btn" type="button" class="text-[10px] font-semibold text-crimson-700 hover:underline">Lock</button>
+          </div>
+          <label class="flex items-center justify-between gap-2 cursor-pointer select-none text-xs text-stone-600 px-2 py-1.5 rounded-lg hover:bg-stone-100 transition-colors">
           <span class="flex items-center gap-2 font-medium">
             <i data-lucide="eye" class="w-3.5 h-3.5 text-gold-600"></i>
             <span>Catechist Preview</span>
@@ -415,6 +423,7 @@
           <input id="preview-mode-toggle" type="checkbox" class="sr-only peer" />
           <div class="relative w-9 h-5 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:bg-gold-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
         </label>
+        </div>
         <button id="reset-progress-btn" type="button" class="w-full flex items-center justify-center gap-1.5 text-xs font-medium text-stone-500 hover:text-crimson-700 hover:bg-crimson-50 py-1.5 px-3 rounded-lg transition-colors">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
           <span>Reset Course Progress</span>
@@ -594,6 +603,37 @@
           <span>Download Study Sheet (.txt)</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Hidden Admin / Catechist Access Modal -->
+  <div id="admin-auth-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-stone-200 fade-in space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-crimson-50 text-crimson-800 flex items-center justify-center border border-crimson-100">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-sacred font-bold text-2xl text-crimson-900 leading-tight">Catechist / Admin Access</h3>
+            <p class="text-xs text-stone-500">Enter admin passcode to unlock Catechist Preview.</p>
+          </div>
+        </div>
+        <button id="admin-auth-close-btn" type="button" class="p-1.5 rounded-lg text-stone-400 hover:bg-stone-100" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="admin-auth-form" class="space-y-3">
+        <div>
+          <label for="admin-passcode-input" class="block text-xs font-semibold text-stone-700 mb-1">Admin Passcode</label>
+          <input id="admin-passcode-input" type="password" autocomplete="off" placeholder="Enter passcode..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-crimson-700/25 focus:border-crimson-700" />
+          <p id="admin-auth-error" class="hidden text-xs text-crimson-700 font-medium mt-1.5">Incorrect passcode. Please try again.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="admin-auth-cancel-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-crimson-700 hover:bg-crimson-800 text-white shadow-xs">Unlock Preview</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -3566,6 +3606,74 @@
       }
     })();
 
+    
+    // =========================================================================
+    // V12 ADMIN-ONLY CATECHIST PREVIEW GATE
+    // Default passcode: stcecilia2026 (base64 stored to keep casual inspection clean)
+    // Unlock via: 5 quick clicks on 'Via Fidei' logo, Ctrl+Shift+A, or ?admin=1
+    // =========================================================================
+    const ADMIN_SESSION_KEY = "via_fidei_admin_unlocked_v12";
+    const ADMIN_PASSCODE_B64 = "c3RjZWNpbGlhMjAyNg=="; // stcecilia2026
+
+    function isAdminUnlocked() {
+      try {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function applyAdminVisibility() {
+      const box = document.getElementById("admin-preview-container");
+      const toggle = document.getElementById("preview-mode-toggle");
+      const unlocked = isAdminUnlocked();
+      if (box) box.classList.toggle("hidden", !unlocked);
+      if (!unlocked) {
+        state.previewMode = false;
+        if (toggle) toggle.checked = false;
+      } else if (toggle) {
+        toggle.checked = !!state.previewMode;
+      }
+    }
+
+    function openAdminAuthModal() {
+      const modal = document.getElementById("admin-auth-modal");
+      const input = document.getElementById("admin-passcode-input");
+      const err = document.getElementById("admin-auth-error");
+      if (!modal) return;
+      if (err) err.classList.add("hidden");
+      if (input) input.value = "";
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (input) setTimeout(() => input.focus(), 50);
+    }
+
+    function closeAdminAuthModal() {
+      const modal = document.getElementById("admin-auth-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function unlockAdminSession() {
+      try { sessionStorage.setItem(ADMIN_SESSION_KEY, "1"); } catch (e) { /* ignore */ }
+      state.previewMode = true;
+      saveState();
+      applyAdminVisibility();
+      renderApp();
+      closeAdminAuthModal();
+      showToast("Admin access granted — Catechist Preview unlocked.", "success");
+    }
+
+    function lockAdminSession() {
+      try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) { /* ignore */ }
+      state.previewMode = false;
+      saveState();
+      applyAdminVisibility();
+      renderApp();
+      showToast("Admin mode locked — sequential learner progression restored.", "info");
+    }
+
     function getInitialState() {
       return {
         view: "overview", // 'overview' | 'module' | 'final-exam' | 'certificate'
@@ -3611,6 +3719,7 @@
             ...parsed,
             cert: { ...getInitialState().cert, ...(parsed.cert || {}) }
           };
+        if (!isAdminUnlocked()) state.previewMode = false;
         }
       } catch (e) {
         // Ignore storage errors in restricted environments
@@ -6039,6 +6148,73 @@
           state.fontScale = btn.getAttribute("data-font-scale-btn");
           saveState();
           applyThemeAndFontScale();
+      applyAdminVisibility();
+
+      // Secret 5-click gesture on Via Fidei logo to open Admin Passcode prompt
+      let adminClickCount = 0;
+      let adminClickTimer = null;
+      const brandBtnEl = document.getElementById("brand-home-btn");
+      if (brandBtnEl) {
+        brandBtnEl.addEventListener("click", () => {
+          adminClickCount++;
+          clearTimeout(adminClickTimer);
+          adminClickTimer = setTimeout(() => { adminClickCount = 0; }, 1600);
+          if (adminClickCount >= 5) {
+            adminClickCount = 0;
+            if (isAdminUnlocked()) {
+              showToast("Admin mode is already unlocked in the sidebar.", "info");
+            } else {
+              openAdminAuthModal();
+            }
+          }
+        });
+      }
+
+      // Keyboard shortcut Ctrl+Shift+A (or Cmd+Shift+A)
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+          e.preventDefault();
+          if (!isAdminUnlocked()) openAdminAuthModal();
+        }
+      });
+
+      // Optional URL trigger ?admin=1
+      try {
+        const qs = new URLSearchParams(window.location.search);
+        if (qs.get("admin") === "1" && !isAdminUnlocked()) {
+          openAdminAuthModal();
+        }
+      } catch (e) { /* ignore */ }
+
+      const adminForm = document.getElementById("admin-auth-form");
+      const adminPassInput = document.getElementById("admin-passcode-input");
+      const adminErr = document.getElementById("admin-auth-error");
+      const adminCloseBtn = document.getElementById("admin-auth-close-btn");
+      const adminCancelBtn = document.getElementById("admin-auth-cancel-btn");
+      const adminLockBtn = document.getElementById("admin-lock-btn");
+      const adminBackdrop = document.getElementById("admin-auth-modal");
+
+      if (adminCloseBtn) adminCloseBtn.addEventListener("click", closeAdminAuthModal);
+      if (adminCancelBtn) adminCancelBtn.addEventListener("click", closeAdminAuthModal);
+      if (adminLockBtn) adminLockBtn.addEventListener("click", lockAdminSession);
+      if (adminBackdrop) {
+        adminBackdrop.addEventListener("click", (e) => {
+          if (e.target === adminBackdrop) closeAdminAuthModal();
+        });
+      }
+      if (adminForm && adminPassInput) {
+        adminForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const entered = (adminPassInput.value || "").trim();
+          const expected = atob(ADMIN_PASSCODE_B64);
+          if (entered === expected) {
+            unlockAdminSession();
+          } else {
+            if (adminErr) adminErr.classList.remove("hidden");
+            adminPassInput.select();
+          }
+        });
+      }
           showToast("Reading text size updated.", "info");
         });
       });
