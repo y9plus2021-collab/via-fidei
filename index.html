@@ -702,8 +702,13 @@
       <span class="w-7 h-7 rounded-full bg-crimson-700 text-gold-100 flex items-center justify-center font-sacred font-bold text-base">☧</span>
       <span class="font-sacred font-bold text-lg text-crimson-900 tracking-tight">Via Fidei</span>
     </div>
-    <div id="mobile-progress-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-gold-50 text-gold-700 border border-gold-200">
-      0/7
+    <div class="flex items-center gap-1.5">
+      <button type="button" data-admin-key-trigger class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-stone-400 hover:text-gold-700 hover:bg-gold-50 border border-transparent hover:border-gold-200 transition-colors" title="Catechist / Admin Access" aria-label="Catechist / Admin Access">
+        <i data-lucide="key-round" class="w-4 h-4"></i>
+      </button>
+      <div id="mobile-progress-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-gold-50 text-gold-700 border border-gold-200">
+        0/7
+      </div>
     </div>
   </header>
 
@@ -724,9 +729,14 @@
             <div class="text-[11px] font-medium text-stone-500 truncate">Universal Catholic Church</div>
           </div>
         </button>
-        <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-stone-500 hover:bg-stone-100" aria-label="Close navigation">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-admin-key-trigger class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-stone-400 hover:text-gold-700 hover:bg-gold-50 border border-transparent hover:border-gold-200 transition-colors" title="Catechist / Admin Access" aria-label="Catechist / Admin Access">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+          </button>
+          <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg text-stone-500 hover:bg-stone-100" aria-label="Close navigation">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Progress Summary -->
@@ -867,34 +877,50 @@
         <div class="px-4 py-3 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-xs text-stone-600">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gold-100 text-gold-800 font-semibold border border-gold-200">PDF Edition</span>
-            <span class="hidden sm:inline">Catechism of the Catholic Church — Complete USCCB Edition</span>
+            <span class="hidden md:inline">Catechism of the Catholic Church — USCCB Edition</span>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="ccc-pdf-mode-direct" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-crimson-700 text-white transition-colors">
+            <button id="ccc-pdf-mode-archive" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-crimson-700 text-white transition-colors" title="Recommended anti-block book reader for desktop, mobile & embedded iframes">
+              Book Reader
+            </button>
+            <button id="ccc-pdf-mode-gview" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors" title="Cloud-rendered Google PDF Viewer">
+              Google Viewer
+            </button>
+            <button id="ccc-pdf-mode-direct" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors" title="Native browser PDF viewer (desktop)">
               Direct PDF
             </button>
-            <button id="ccc-pdf-mode-gview" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors">
-              Compatible Viewer
+            <button id="ccc-pdf-reload-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors" title="Reload current PDF viewer">
+              <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Reload</span>
             </button>
             <a href="https://dn790005.ca.archive.org/0/items/catechismofthecatholicchurch/Catechism%20of%20the%20Catholic%20Church%20-%20USCCB.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-crimson-200 bg-crimson-50 hover:bg-crimson-100 text-crimson-800 transition-colors">
-              <span>Download / Open PDF</span>
+              <span>Download / Open</span>
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
             </a>
           </div>
         </div>
-        <div class="relative flex-1 min-h-0 bg-stone-100">
+        <div class="relative flex-1 min-h-0 bg-stone-900/5">
+          <div id="ccc-pdf-loading" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-parchment/95 text-stone-700 p-4 text-center">
+            <div class="w-8 h-8 rounded-full border-2 border-crimson-200 border-t-crimson-700 animate-spin"></div>
+            <p class="text-xs font-semibold">Loading Catechism Book...</p>
+            <p class="text-[11px] text-stone-500 max-w-xs">If your network blocks this viewer, switch between <strong>Book Reader</strong>, <strong>Google Viewer</strong>, or <strong>Direct PDF</strong> above.</p>
+          </div>
           <iframe
             id="ccc-pdf-iframe"
             title="Catechism of the Catholic Church — Full PDF Book"
             src="about:blank"
-            data-pdf-direct="https://dn790005.ca.archive.org/0/items/catechismofthecatholicchurch/Catechism%20of%20the%20Catholic%20Church%20-%20USCCB.pdf"
-            data-pdf-gview="https://docs.google.com/gview?embedded=true&url=https://dn790005.ca.archive.org/0/items/catechismofthecatholicchurch/Catechism%20of%20the%20Catholic%20Church%20-%20USCCB.pdf"
-            referrerpolicy="strict-origin-when-cross-origin"
+            data-pdf-archive="https://archive.org/embed/catechismofthecatholicchurch"
+            data-pdf-canonical="https://archive.org/download/catechismofthecatholicchurch/Catechism%20of%20the%20Catholic%20Church%20-%20USCCB.pdf"
+            data-pdf-direct="https://dn790005.ca.archive.org/0/items/catechismofthecatholicchurch/Catechism%20of%20the%20Catholic%20Church%20-%20USCCB.pdf#view=FitH&toolbar=1"
+            referrerpolicy="no-referrer"
+            allow="fullscreen"
+            allowfullscreen
+            loading="eager"
             class="w-full h-full border-0">
           </iframe>
         </div>
         <div class="px-4 py-2.5 bg-gold-50/70 border-t border-gold-200 text-[11px] text-stone-700 flex flex-wrap items-center justify-between gap-2">
-          <span>On mobile or if Direct PDF is blank, click <strong>Compatible Viewer</strong> or open the full PDF directly.</span>
+          <span><strong>Book Reader</strong> works reliably on mobile &amp; inside embedded pages. If blank, click <strong>Reload</strong> or switch to <strong>Google Viewer</strong>.</span>
           <a href="https://dn790005.ca.archive.org/0/items/catechismofthecatholicchurch/Catechism%20of%20the%20Catholic%20Church%20-%20USCCB.pdf" target="_blank" rel="noopener noreferrer" class="font-semibold text-crimson-700 hover:underline">Open USCCB CCC PDF →</a>
         </div>
       </div>
@@ -991,7 +1017,12 @@
       <form id="admin-auth-form" class="space-y-3">
         <div>
           <label for="admin-passcode-input" class="block text-xs font-semibold text-stone-700 mb-1">Admin Passcode</label>
-          <input id="admin-passcode-input" type="password" autocomplete="off" placeholder="Enter passcode..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-crimson-700/25 focus:border-crimson-700" />
+          <div class="relative">
+            <input id="admin-passcode-input" type="password" autocomplete="off" placeholder="Enter passcode..." class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-crimson-700/25 focus:border-crimson-700" />
+            <button id="admin-passcode-toggle-btn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-stone-400 hover:text-stone-700" title="Show / hide passcode" aria-label="Show or hide passcode">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
           <p id="admin-auth-error" class="hidden text-xs text-crimson-700 font-medium mt-1.5">Incorrect passcode. Please try again.</p>
         </div>
         <div class="flex items-center justify-end gap-2 pt-1">
@@ -3988,7 +4019,7 @@
     // Unlock via: 5 quick clicks on 'Via Fidei' logo, Ctrl+Shift+A, or ?admin=1
     // =========================================================================
     const ADMIN_SESSION_KEY = "via_fidei_admin_unlocked_v12";
-    const ADMIN_PASSCODE_B64 = "c3RjZWNpbGlhMjAyNg=="; // stcecilia2026
+    const ADMIN_PASSCODE_B64 = "U3RjZWNpbGlhMjAyNjI3QA=="; // Stcecilia202627@
     let adminUnlockedMemory = false;
 
     function isAdminUnlocked() {
@@ -4007,6 +4038,13 @@
       const toggle = document.getElementById("preview-mode-toggle");
       const unlocked = isAdminUnlocked();
       if (box) box.classList.toggle("hidden", !unlocked);
+      document.querySelectorAll("[data-admin-key-trigger]").forEach(btn => {
+        btn.classList.toggle("text-gold-600", unlocked);
+        btn.classList.toggle("bg-gold-50", unlocked);
+        btn.classList.toggle("border-gold-200", unlocked);
+        btn.classList.toggle("text-stone-400", !unlocked);
+        btn.setAttribute("title", unlocked ? "Admin Mode Active (click to view in sidebar)" : "Catechist / Admin Access");
+      });
       if (!unlocked) {
         state.previewMode = false;
         if (toggle) toggle.checked = false;
@@ -4022,7 +4060,7 @@
       const err = document.getElementById("admin-auth-error");
       if (!modal) return;
       if (err) err.classList.add("hidden");
-      if (input) input.value = "";
+      if (input) { input.value = ""; input.type = "password"; }
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       modal.style.display = "flex";
@@ -6324,26 +6362,69 @@
     let cccSearchQuery = "";
     let cccDrawerTab = "compendium"; // 'compendium' | 'vatican'
 
-    let cccPdfViewerMode = "direct"; // 'direct' | 'gview'
+    let cccPdfViewerMode = "archive"; // 'archive' | 'gview' | 'direct'
+    let cccPdfLoadTimer = null;
 
-    function loadCccPdfMode(mode) {
+    function buildCccPdfUrl(pdfFrame, mode, forceReload = false) {
+      const archiveUrl = pdfFrame.getAttribute("data-pdf-archive") || "https://archive.org/embed/catechismofthecatholicchurch";
+      const canonicalPdf = pdfFrame.getAttribute("data-pdf-canonical") || "https://archive.org/download/catechismofthecatholicchurch/Catechism%20of%20the%20Catholic%20Church%20-%20USCCB.pdf";
+      const directPdf = pdfFrame.getAttribute("data-pdf-direct") || canonicalPdf;
+
+      if (mode === "gview") {
+        const pdfSource = forceReload ? (canonicalPdf + "?r=" + Date.now()) : canonicalPdf;
+        return "https://docs.google.com/gview?embedded=true&url=" + encodeURIComponent(pdfSource);
+      }
+      if (mode === "direct") {
+        if (!forceReload) return directPdf;
+        const base = directPdf.split("#")[0];
+        const hash = directPdf.includes("#") ? "#" + directPdf.split("#")[1] : "#view=FitH&toolbar=1";
+        return base + "?r=" + Date.now() + hash;
+      }
+      return forceReload ? (archiveUrl + "?r=" + Date.now()) : archiveUrl;
+    }
+
+    function hideCccPdfLoading() {
+      const overlay = document.getElementById("ccc-pdf-loading");
+      if (overlay) overlay.classList.add("hidden");
+      if (cccPdfLoadTimer) {
+        clearTimeout(cccPdfLoadTimer);
+        cccPdfLoadTimer = null;
+      }
+    }
+
+    function loadCccPdfMode(mode, forceReload = false) {
       cccPdfViewerMode = mode;
       const pdfFrame = document.getElementById("ccc-pdf-iframe");
-      const btnDirect = document.getElementById("ccc-pdf-mode-direct");
-      const btnGview = document.getElementById("ccc-pdf-mode-gview");
+      const overlay = document.getElementById("ccc-pdf-loading");
+      const btns = {
+        archive: document.getElementById("ccc-pdf-mode-archive"),
+        gview: document.getElementById("ccc-pdf-mode-gview"),
+        direct: document.getElementById("ccc-pdf-mode-direct")
+      };
+      const activeBtnCls = "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-crimson-700 text-white transition-colors";
+      const idleBtnCls = "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors";
+      Object.keys(btns).forEach(k => {
+        if (btns[k]) btns[k].className = k === mode ? activeBtnCls : idleBtnCls;
+      });
+
       if (pdfFrame) {
-        const targetSrc = mode === "gview"
-          ? pdfFrame.getAttribute("data-pdf-gview")
-          : pdfFrame.getAttribute("data-pdf-direct");
-        pdfFrame.setAttribute("src", targetSrc);
-      }
-      if (btnDirect && btnGview) {
-        btnDirect.className = mode === "direct"
-          ? "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-crimson-700 text-white transition-colors"
-          : "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors";
-        btnGview.className = mode === "gview"
-          ? "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-crimson-700 text-white transition-colors"
-          : "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors";
+        const targetSrc = buildCccPdfUrl(pdfFrame, mode, forceReload);
+        if (overlay) overlay.classList.remove("hidden");
+        if (cccPdfLoadTimer) clearTimeout(cccPdfLoadTimer);
+        cccPdfLoadTimer = setTimeout(hideCccPdfLoading, 4500);
+
+        pdfFrame.onload = () => {
+          if (pdfFrame.getAttribute("src") !== "about:blank") {
+            hideCccPdfLoading();
+          }
+        };
+
+        if (forceReload) {
+          pdfFrame.setAttribute("src", "about:blank");
+          setTimeout(() => pdfFrame.setAttribute("src", targetSrc), 60);
+        } else {
+          pdfFrame.setAttribute("src", targetSrc);
+        }
       }
     }
 
@@ -6497,8 +6578,10 @@
       if (cccTabComp) cccTabComp.addEventListener("click", () => switchCccDrawerTab("compendium"));
       if (cccTabVat) cccTabVat.addEventListener("click", () => switchCccDrawerTab("vatican"));
       const cccTabPdf = document.getElementById("ccc-tab-pdf");
+      const cccPdfArchiveBtn = document.getElementById("ccc-pdf-mode-archive");
       const cccPdfDirectBtn = document.getElementById("ccc-pdf-mode-direct");
       const cccPdfGviewBtn = document.getElementById("ccc-pdf-mode-gview");
+      const cccPdfReloadBtn = document.getElementById("ccc-pdf-reload-btn");
       if (cccTabPdf) cccTabPdf.addEventListener("click", () => switchCccDrawerTab("pdf"));
       const sbNotebookBtn = document.getElementById("sidebar-notebook-btn");
       const closeNotebookBtn = document.getElementById("close-notebook-modal-btn");
@@ -6615,6 +6698,27 @@ showToast("Reading text size updated.", "info");
       const adminLockBtn = document.getElementById("admin-lock-btn");
       const adminBackdrop = document.getElementById("admin-auth-modal");
 
+      document.querySelectorAll("[data-admin-key-trigger]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (isAdminUnlocked()) {
+            if (window.innerWidth < 1024) openMobileDrawer();
+            const box = document.getElementById("admin-preview-container");
+            if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            showToast("Admin Mode is active — toggle Catechist Preview in the sidebar.", "info");
+          } else {
+            openAdminAuthModal();
+          }
+        });
+      });
+      const adminPassToggleBtn = document.getElementById("admin-passcode-toggle-btn");
+      if (adminPassToggleBtn && adminPassInput) {
+        adminPassToggleBtn.addEventListener("click", () => {
+          adminPassInput.type = adminPassInput.type === "password" ? "text" : "password";
+          adminPassInput.focus();
+        });
+      }
       if (adminCloseBtn) adminCloseBtn.addEventListener("click", closeAdminAuthModal);
       if (adminCancelBtn) adminCancelBtn.addEventListener("click", closeAdminAuthModal);
       if (adminLockBtn) adminLockBtn.addEventListener("click", lockAdminSession);
@@ -6637,8 +6741,10 @@ showToast("Reading text size updated.", "info");
         });
       }
           
-      if (cccPdfDirectBtn) cccPdfDirectBtn.addEventListener("click", () => loadCccPdfMode("direct"));
-      if (cccPdfGviewBtn) cccPdfGviewBtn.addEventListener("click", () => loadCccPdfMode("gview"));
+      if (cccPdfArchiveBtn) cccPdfArchiveBtn.addEventListener("click", () => loadCccPdfMode("archive", false));
+      if (cccPdfGviewBtn) cccPdfGviewBtn.addEventListener("click", () => loadCccPdfMode("gview", false));
+      if (cccPdfDirectBtn) cccPdfDirectBtn.addEventListener("click", () => loadCccPdfMode("direct", false));
+      if (cccPdfReloadBtn) cccPdfReloadBtn.addEventListener("click", () => loadCccPdfMode(cccPdfViewerMode, true));
       if (vatReloadBtn) {
         vatReloadBtn.addEventListener("click", () => {
           const iframe = document.getElementById("vatican-ccc-iframe");
