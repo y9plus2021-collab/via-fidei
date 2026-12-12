@@ -199,112 +199,163 @@
     html[data-font-scale="md"] #lesson-readable-content p { font-size: 16px !important;   line-height: 1.85 !important; }
     html[data-font-scale="lg"] #lesson-readable-content p { font-size: 18px !important;   line-height: 1.92 !important; }
 
-    /* Warm Liturgical Dark Mode (Preserves Certificate Parchment for Printing) */
+    /* Refined Warm Liturgical Dark Mode (Obsidian, Bronze & Ivory — Preserves Printable Certificate) */
+    html.dark-theme {
+      color-scheme: dark;
+    }
     html.dark-theme body,
     html.dark-theme .bg-parchment {
-      background-color: #141210 !important;
-      color: #EFECE6 !important;
+      background-color: #12100E !important;
+      color: #F3EFE8 !important;
     }
-    html.dark-theme .bg-parchment\/70,
-    html.dark-theme .bg-parchment\/90,
+    html.dark-theme .bg-parchment\/40,
     html.dark-theme .bg-parchment\/50,
-    html.dark-theme .bg-parchment\/40 {
-      background-color: #1C1917 !important;
+    html.dark-theme .bg-parchment\/70,
+    html.dark-theme .bg-parchment\/90 {
+      background-color: #181512 !important;
     }
     html.dark-theme #sidebar,
     html.dark-theme header,
-    html.dark-theme .bg-white {
-      background-color: #1E1B18 !important;
-      color: #EFECE6 !important;
+    html.dark-theme .bg-white,
+    html.dark-theme .bg-white\/70,
+    html.dark-theme .bg-white\/80,
+    html.dark-theme .bg-white\/95 {
+      background-color: #1C1917 !important;
+      color: #F3EFE8 !important;
     }
     html.dark-theme .bg-stone-50,
+    html.dark-theme .bg-stone-50\/40,
+    html.dark-theme .bg-stone-50\/70,
+    html.dark-theme .bg-stone-50\/80,
     html.dark-theme .bg-stone-100 {
-      background-color: #26221E !important;
-      color: #E7E2DA !important;
+      background-color: #24201C !important;
+      color: #EAE4DA !important;
     }
-    html.dark-theme .bg-stone-200 {
-      background-color: #322D28 !important;
+    html.dark-theme .bg-stone-200,
+    html.dark-theme .bg-stone-200\/70,
+    html.dark-theme .bg-stone-300 {
+      background-color: #302B26 !important;
       color: #F5F2EC !important;
     }
     html.dark-theme .text-stone-900,
     html.dark-theme .text-stone-800 {
-      color: #F5F2EC !important;
+      color: #F5F1EA !important;
     }
-    html.dark-theme .text-stone-700,
+    html.dark-theme .text-stone-700 {
+      color: #DDD6CB !important;
+    }
     html.dark-theme .text-stone-600 {
-      color: #D6D0C6 !important;
+      color: #C7BFB3 !important;
     }
     html.dark-theme .text-stone-500,
     html.dark-theme .text-stone-400 {
-      color: #A8A095 !important;
+      color: #A39A8E !important;
     }
     html.dark-theme .text-crimson-900,
     html.dark-theme .text-crimson-800 {
-      color: #F2B8BD !important;
+      color: #F4B6BC !important;
     }
     html.dark-theme .text-crimson-700 {
-      color: #F69BA3 !important;
+      color: #F79AA3 !important;
     }
     html.dark-theme .text-gold-700,
     html.dark-theme .text-gold-800,
     html.dark-theme .text-gold-900 {
-      color: #F3D179 !important;
+      color: #EBC86E !important;
     }
-    html.dark-theme .text-sage-700 {
+    html.dark-theme .text-sage-700,
+    html.dark-theme .text-sage-600 {
       color: #86EFAC !important;
     }
-    html.dark-theme .bg-crimson-50 {
-      background-color: #2E1618 !important;
+    /* Tinted semantic surfaces in Dark Mode */
+    html.dark-theme .bg-crimson-50,
+    html.dark-theme .bg-crimson-50\/30,
+    html.dark-theme .bg-crimson-50\/35,
+    html.dark-theme .bg-crimson-50\/40,
+    html.dark-theme .bg-crimson-50\/70 {
+      background-color: #2A1518 !important;
     }
     html.dark-theme .bg-crimson-100 {
-      background-color: #3D1B1F !important;
-      color: #F9C6CB !important;
+      background-color: #3D1C21 !important;
+      color: #FAC8CD !important;
     }
     html.dark-theme .bg-gold-50,
+    html.dark-theme .bg-gold-50\/60,
     html.dark-theme .bg-gold-50\/70,
-    html.dark-theme .bg-gold-100 {
-      background-color: #2B2313 !important;
+    html.dark-theme .bg-gold-100,
+    html.dark-theme .bg-gold-100\/80 {
+      background-color: #282012 !important;
     }
-    html.dark-theme .bg-sage-50\/75 {
-      background-color: #16261C !important;
+    html.dark-theme .bg-sage-50,
+    html.dark-theme .bg-sage-50\/40,
+    html.dark-theme .bg-sage-50\/60,
+    html.dark-theme .bg-sage-50\/75,
+    html.dark-theme .bg-sage-100 {
+      background-color: #15241B !important;
     }
-    html.dark-theme .border-stone-200,
-    html.dark-theme .border-stone-200\/80,
-    html.dark-theme .border-stone-200\/70,
+    /* Warm hairline borders */
     html.dark-theme .border-stone-100,
-    html.dark-theme .border-stone-300 {
-      border-color: #38322C !important;
+    html.dark-theme .border-stone-200,
+    html.dark-theme .border-stone-200\/70,
+    html.dark-theme .border-stone-200\/80,
+    html.dark-theme .border-stone-300,
+    html.dark-theme .divide-stone-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #342E28 !important;
     }
-    html.dark-theme .border-crimson-200,
-    html.dark-theme .border-crimson-100 {
-      border-color: #5E282E !important;
+    html.dark-theme .border-crimson-100,
+    html.dark-theme .border-crimson-200 {
+      border-color: #5C282E !important;
     }
     html.dark-theme .border-gold-200,
     html.dark-theme .border-gold-300,
     html.dark-theme .border-gold-400 {
-      border-color: #5C491D !important;
+      border-color: #5E4A1E !important;
     }
+    html.dark-theme .border-sage-600\/25,
+    html.dark-theme .border-sage-600\/30 {
+      border-color: #274D36 !important;
+    }
+    /* Interactive hover states */
+    html.dark-theme .hover\:bg-stone-50:hover,
+    html.dark-theme .hover\:bg-stone-100:hover,
+    html.dark-theme .hover\:bg-stone-200:hover,
+    html.dark-theme .hover\:bg-parchment\/50:hover {
+      background-color: #2D2823 !important;
+    }
+    html.dark-theme .hover\:bg-crimson-50:hover {
+      background-color: #381A1F !important;
+    }
+    /* Form controls */
     html.dark-theme input,
     html.dark-theme textarea,
     html.dark-theme select {
       background-color: #141210 !important;
       color: #F5F2EC !important;
-      border-color: #443D36 !important;
+      border-color: #463F38 !important;
     }
+    html.dark-theme input::placeholder,
+    html.dark-theme textarea::placeholder {
+      color: #7D756B !important;
+    }
+    /* Glossary tooltips & study highlights tuned for dark reading */
     html.dark-theme .vf-term {
-      color: #F3D179 !important;
-      border-bottom-color: #F3D179 !important;
+      color: #EBC86E !important;
+      border-bottom-color: #EBC86E !important;
     }
     html.dark-theme .vf-term:hover,
     html.dark-theme .vf-term:focus {
-      background-color: #3B2E12 !important;
+      background-color: #3A2E14 !important;
     }
-    html.dark-theme .hover\:bg-stone-50:hover,
-    html.dark-theme .hover\:bg-stone-100:hover,
-    html.dark-theme .hover\:bg-stone-200:hover {
-      background-color: #2D2823 !important;
+    html.dark-theme #vf-glossary-tooltip {
+      background: #292420 !important;
+      border-color: #EBC86E !important;
     }
-    /* Keep the printable parchment Certificate always crisp ivory & readable */
+    html.dark-theme mark.vf-hl-yellow { background-color: rgba(234, 179, 8, 0.34) !important; color: #FEF9C3 !important; }
+    html.dark-theme mark.vf-hl-green  { background-color: rgba(34, 197, 94, 0.30) !important; color: #DCFCE7 !important; }
+    html.dark-theme mark.vf-hl-blue   { background-color: rgba(56, 189, 248, 0.30) !important; color: #E0F2FE !important; }
+    html.dark-theme mark.vf-hl-pink   { background-color: rgba(244, 114, 182, 0.30) !important; color: #FCE7F3 !important; }
+
+    /* Keep printable parchment Certificate crisp ivory even in Dark Mode */
     html.dark-theme .cert-parchment {
       background: linear-gradient(135deg, #FFFDF8 0%, #F9F2E1 100%) !important;
       color: #1C1917 !important;
@@ -6470,7 +6521,7 @@
         }
       });
 
-      // Secret 5-click gesture on Via Fidei logo to open Admin Passcode prompt
+      // Secret 5-click gesture on Via Fidei logo (generous 3.5s window, capture phase)
       let adminClickCount = 0;
       let adminClickTimer = null;
       const brandBtnEl = document.getElementById("brand-home-btn");
@@ -6478,25 +6529,32 @@
         brandBtnEl.addEventListener("click", () => {
           adminClickCount++;
           clearTimeout(adminClickTimer);
-          adminClickTimer = setTimeout(() => { adminClickCount = 0; }, 1600);
+          adminClickTimer = setTimeout(() => { adminClickCount = 0; }, 3500);
           if (adminClickCount >= 5) {
             adminClickCount = 0;
+            clearTimeout(adminClickTimer);
             if (isAdminUnlocked()) {
               showToast("Admin mode is already unlocked in the sidebar.", "info");
             } else {
               openAdminAuthModal();
             }
           }
-        });
+        }, true);
       }
 
-      // Keyboard shortcut Ctrl+Shift+A (or Cmd+Shift+A)
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+      // Keyboard shortcut Ctrl+Shift+Z (or Cmd+Shift+Z) — uses e.code so Vietnamese keyboard/CapsLock never breaks it
+      window.addEventListener("keydown", (e) => {
+        const isZ = (e.code === "KeyZ") || (e.key && e.key.toLowerCase() === "z");
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && isZ) {
           e.preventDefault();
-          if (!isAdminUnlocked()) openAdminAuthModal();
+          e.stopPropagation();
+          if (isAdminUnlocked()) {
+            showToast("Admin mode is already unlocked in the sidebar.", "info");
+          } else {
+            openAdminAuthModal();
+          }
         }
-      });
+      }, true);
 
       // Optional URL trigger ?admin=1
       try {
